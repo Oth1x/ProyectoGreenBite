@@ -26,8 +26,7 @@
     .form-group { margin-bottom: 15px; }
     .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--text-mid); margin-bottom: 5px; }
     .form-control { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-family: var(--font); }
-    
-    /* Estilos para las tarjetas de notificaciones */
+
     .notif-card {
       background: var(--body-bg);
       border-left: 4px solid var(--green);
@@ -42,7 +41,7 @@
 <body>
 
 <div class="dashboard-layout">
-  
+
   <aside class="sidebar">
     <a href="index.html" class="sidebar-header" style="display: flex; text-decoration: none;">🍏 GreenBite</a>
     <div class="sidebar-menu">
@@ -75,36 +74,54 @@
       </div>
 
       <div class="grid-3 mb-30">
-        <div class="card stat-card"><div style="font-size: 30px;">👥</div><h3 id="stat-pacientes">0</h3><p style="color: var(--text-mid); font-weight: 600;">Pacientes Activos</p></div>
-        <div class="card stat-card"><div style="font-size: 30px;">📋</div><h3 id="stat-plantillas">0</h3><p style="color: var(--text-mid); font-weight: 600;">Plantillas Base</p></div>
-        <div class="card stat-card"><div style="font-size: 30px;">✅</div><h3 style="color: var(--green);" id="stat-notif">0</h3><p style="color: var(--text-mid); font-weight: 600;">Nuevas Solicitudes</p></div>
+        <div class="card stat-card"><div style="font-size: 30px;" aria-hidden="true">👥</div><h3 id="stat-pacientes">0</h3><p style="color: var(--text-mid); font-weight: 600;">Pacientes Activos</p></div>
+        <div class="card stat-card"><div style="font-size: 30px;" aria-hidden="true">📋</div><h3 id="stat-plantillas">0</h3><p style="color: var(--text-mid); font-weight: 600;">Plantillas Base</p></div>
+        <div class="card stat-card"><div style="font-size: 30px;" aria-hidden="true">✅</div><h3 style="color: var(--green);" id="stat-notif">0</h3><p style="color: var(--text-mid); font-weight: 600;">Nuevas Solicitudes</p></div>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2 mb-30">
         <div class="card">
           <h2 style="font-size: 18px; color: var(--green-dark);">Pacientes Recientes</h2>
           <table><thead><tr><th>Nombre</th><th>Objetivo</th><th>Estado</th></tr></thead><tbody id="tabla-recientes"></tbody></table>
         </div>
-        
+
         <div class="card">
           <h2 style="font-size: 18px; color: var(--green-dark); margin-bottom: 15px;">Notificaciones</h2>
-          <!-- Aquí se inyectan las notificaciones -->
           <div id="contenedor-notificaciones"></div>
         </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 18px; color: var(--green-dark); margin-bottom: 10px;">Gestión de Suscripciones y Pagos</h2>
+        <p style="font-size: 13px; color: var(--text-mid); margin-bottom: 15px;">Verifica los comprobantes de Yappy o Transferencia enviados por los pacientes para activar o rechazar su membresía.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>Método</th>
+              <th>Comprobante</th>
+              <th>Monto</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-pagos-admin"></tbody>
+        </table>
       </div>
     </main>
   </div>
 </div>
 
-<div class="modal-overlay" id="modal-agregar" onclick="cerrarModal(event)">
+<div class="modal-overlay" id="modal-agregar" role="dialog" aria-modal="true" onclick="cerrarModal(event)">
   <div class="modal">
-    <div class="modal-header"><span class="modal-title">Registrar Nuevo Paciente</span><button class="modal-close" onclick="cerrarModal()">&times;</button></div>
+    <div class="modal-header"><span class="modal-title">Registrar Nuevo Paciente</span><button class="modal-close" aria-label="Cerrar modal" onclick="cerrarModal()">&times;</button></div>
     <form onsubmit="guardarPaciente(event)">
       <div class="modal-body">
-        <div class="grid-2"><div class="form-group"><label>Nombre Completo</label><input type="text" id="p-nombre" class="form-control" required></div><div class="form-group"><label>Correo Electrónico</label><input type="email" id="p-email" class="form-control" required></div></div>
-        <div class="grid-2"><div class="form-group"><label>Edad</label><input type="number" id="p-edad" class="form-control" required></div><div class="form-group"><label>Sexo</label><select id="p-sexo" class="form-control" required><option value="M">Masculino</option><option value="F">Femenino</option></select></div></div>
-        <div class="grid-2"><div class="form-group"><label>Peso (kg)</label><input type="number" id="p-peso" class="form-control" required></div><div class="form-group"><label>Altura (cm)</label><input type="number" id="p-altura" class="form-control" required></div></div>
-        <div class="form-group"><label>Objetivo</label><select id="p-objetivo" class="form-control" required><option value="bajar">Bajar Peso</option><option value="musculo">Masa Muscular</option><option value="sana">Vida Sana</option></select></div>
+        <div class="grid-2"><div class="form-group"><label for="p-nombre">Nombre Completo</label><input type="text" id="p-nombre" class="form-control" required></div><div class="form-group"><label for="p-email">Correo Electrónico</label><input type="email" id="p-email" class="form-control" required></div></div>
+        <div class="grid-2"><div class="form-group"><label for="p-edad">Edad</label><input type="number" id="p-edad" class="form-control" min="1" max="120" required></div><div class="form-group"><label for="p-sexo">Sexo</label><select id="p-sexo" class="form-control" required><option value="M">Masculino</option><option value="F">Femenino</option></select></div></div>
+        <div class="grid-2"><div class="form-group"><label for="p-peso">Peso (kg)</label><input type="number" id="p-peso" class="form-control" min="1" step="0.1" required></div><div class="form-group"><label for="p-altura">Altura (cm)</label><input type="number" id="p-altura" class="form-control" min="50" max="250" required></div></div>
+        <div class="form-group"><label for="p-objetivo">Objetivo</label><select id="p-objetivo" class="form-control" required><option value="bajar">Bajar Peso</option><option value="musculo">Masa Muscular</option><option value="sana">Vida Sana</option></select></div>
+        <div class="form-group"><label for="p-alergias">Alergias (opcional, separadas por coma)</label><input type="text" id="p-alergias" class="form-control" placeholder="Ej. lactosa, maní, mariscos"></div>
       </div>
       <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="cerrarModal()">Cancelar</button><button type="submit" class="btn btn-primary">Guardar Paciente</button></div>
     </form>
@@ -115,7 +132,11 @@
   function cerrarSesion() { localStorage.removeItem('usuario_actual'); }
   function abrirModal() { document.getElementById('modal-agregar').classList.add('open'); }
   function cerrarModal(e) { if (e && e.target !== document.getElementById('modal-agregar')) return; document.getElementById('modal-agregar').classList.remove('open'); }
-  
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') cerrarModal();
+  });
+
   window.onload = function() { actualizarDashboard(); };
 
   function limpiarNotificaciones() {
@@ -124,15 +145,12 @@
   }
 
   function actualizarDashboard() {
-    // 1. Estadísticas de Pacientes
     let pacientes = JSON.parse(localStorage.getItem('db_pacientes')) || [];
     document.getElementById('stat-pacientes').innerText = pacientes.length;
-    
-    // 2. Estadísticas de Plantillas
+
     let plantillas = JSON.parse(localStorage.getItem('db_plantillas')) || [];
     document.getElementById('stat-plantillas').innerText = plantillas.length;
-    
-    // 3. Tabla de Recientes
+
     let tabla = document.getElementById('tabla-recientes');
     if (pacientes.length === 0) {
       tabla.innerHTML = `<tr><td colspan="3"><div class="empty-state"><div style="font-size: 24px; margin-bottom: 10px;">👤</div><p>Aún no tienes pacientes registrados.</p></div></td></tr>`;
@@ -145,10 +163,9 @@
       });
     }
 
-    // 4. LÓGICA DE NOTIFICACIONES
     let notificaciones = JSON.parse(localStorage.getItem('db_notificaciones')) || [];
     let contenedorNotif = document.getElementById('contenedor-notificaciones');
-    
+
     document.getElementById('stat-notif').innerText = notificaciones.length;
 
     if (notificaciones.length === 0) {
@@ -159,7 +176,7 @@
         </div>`;
     } else {
       let htmlNotif = `<div style="max-height: 250px; overflow-y: auto; padding-right: 5px;">`;
-      
+
       notificaciones.forEach(n => {
         htmlNotif += `
           <div class="notif-card">
@@ -170,24 +187,100 @@
           </div>
         `;
       });
-      
+
       htmlNotif += `</div>
-        <button class="btn btn-outline" style="width: 100%; margin-top: 15px; font-size: 13px; color: #ef4444; border-color: #ef4444;" onclick="limpiarNotificaciones()">
+        <button class="btn btn-outline" style="width: 100%; margin-top: 15px; font-size: 13px; color: var(--red); border-color: var(--red);" onclick="limpiarNotificaciones()">
           🗑️ Marcar todo como leído
         </button>
       `;
-      
+
       contenedorNotif.innerHTML = htmlNotif;
     }
+
+    renderizarPagosAdmin();
+  }
+
+  function renderizarPagosAdmin() {
+    let pagos = JSON.parse(localStorage.getItem('db_pagos')) || [];
+    let tbody = document.getElementById('tabla-pagos-admin');
+
+    if (pagos.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state" style="padding: 25px;"><div style="font-size: 24px; margin-bottom: 8px;">💳</div><p>No hay comprobantes de pago registrados.</p></div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = "";
+    pagos.forEach(pg => {
+      let badgeCls = pg.estado === 'Aprobado' ? 'badge-green' : pg.estado === 'Rechazado' ? 'badge-red' : 'badge-gray';
+      let accionesHtml = pg.estado === 'Pendiente'
+        ? `<button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px; margin-right: 6px;" onclick="gestionarPago(${pg.id}, 'Aprobado')">✅ Aprobar</button>
+           <button class="btn btn-outline" style="padding: 6px 12px; font-size: 12px; color: var(--red); border-color: var(--red);" onclick="gestionarPago(${pg.id}, 'Rechazado')">❌ Rechazar</button>`
+        : `<span style="font-size: 12px; color: var(--text-light);">Procesado</span>`;
+
+      tbody.innerHTML += `
+        <tr>
+          <td style="font-weight: 600;">${pg.pacienteNombre}<div style="font-size: 11px; color: var(--text-light);">${pg.pacienteEmail}</div></td>
+          <td>${pg.metodo}</td>
+          <td style="font-weight: 600;">${pg.referencia}</td>
+          <td>$${pg.monto}</td>
+          <td><span class="badge ${badgeCls}">${pg.estado}</span></td>
+          <td>${accionesHtml}</td>
+        </tr>
+      `;
+    });
+  }
+
+  function gestionarPago(pagoId, nuevoEstado) {
+    let pagos = JSON.parse(localStorage.getItem('db_pagos')) || [];
+    let idx = pagos.findIndex(pg => pg.id === pagoId);
+    if (idx === -1) return;
+
+    pagos[idx].estado = nuevoEstado;
+    localStorage.setItem('db_pagos', JSON.stringify(pagos));
+
+    let estadoSuscripcion = nuevoEstado === 'Aprobado' ? 'Activa' : 'Rechazada';
+    let pacientes = JSON.parse(localStorage.getItem('db_pacientes')) || [];
+    let pIdx = pacientes.findIndex(p => p.id === pagos[idx].pacienteId);
+    if (pIdx !== -1) {
+      pacientes[pIdx].suscripcion = estadoSuscripcion;
+      localStorage.setItem('db_pacientes', JSON.stringify(pacientes));
+    }
+
+    renderizarPagosAdmin();
+    alert(`Pago ${pagos[idx].referencia} marcado como "${nuevoEstado}". Suscripción del paciente: ${estadoSuscripcion}.`);
   }
 
   function guardarPaciente(e) {
     e.preventDefault();
     let pacientes = JSON.parse(localStorage.getItem('db_pacientes')) || [];
-    let nuevoPaciente = { id: Date.now(), nombre: document.getElementById('p-nombre').value, email: document.getElementById('p-email').value, edad: document.getElementById('p-edad').value, sexo: document.getElementById('p-sexo').value, peso: document.getElementById('p-peso').value, altura: document.getElementById('p-altura').value, objetivo: document.getElementById('p-objetivo').value, estado: "Activo" };
+    let email = document.getElementById('p-email').value.trim();
+
+    if (pacientes.find(p => p.email === email)) {
+      alert("⚠️ Ya existe un paciente registrado con ese correo electrónico.");
+      return;
+    }
+
+    let nuevoPaciente = {
+      id: Date.now(),
+      nombre: document.getElementById('p-nombre').value.trim(),
+      email: email,
+      password: "paciente123",
+      edad: parseInt(document.getElementById('p-edad').value, 10),
+      sexo: document.getElementById('p-sexo').value,
+      peso: parseFloat(document.getElementById('p-peso').value),
+      altura: parseFloat(document.getElementById('p-altura').value),
+      actividad: "moderado",
+      objetivo: document.getElementById('p-objetivo').value,
+      alergias: document.getElementById('p-alergias').value.trim(),
+      restricciones: "",
+      estado: "Activo"
+    };
     pacientes.push(nuevoPaciente);
     localStorage.setItem('db_pacientes', JSON.stringify(pacientes));
-    cerrarModal(); actualizarDashboard(); alert("¡Paciente guardado exitosamente!"); e.target.reset();
+    cerrarModal();
+    actualizarDashboard();
+    alert("¡Paciente guardado exitosamente!");
+    e.target.reset();
   }
 </script>
 </body>

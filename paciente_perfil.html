@@ -6,7 +6,6 @@
   <title>GreenBite | Mi Perfil de Salud</title>
   <link rel="stylesheet" href="styles.css">
   <style>
-    /* ── Estilos exclusivos para el Perfil de Salud ── */
     .profile-hero {
       background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
       border-radius: var(--radius) var(--radius) 0 0;
@@ -41,7 +40,6 @@
       box-shadow: 0 4px 6px rgba(0,0,0,0.02);
     }
 
-    /* Formulario */
     .form-section-title {
       font-size: 16px;
       font-weight: 700;
@@ -60,7 +58,6 @@
     }
     .form-control:focus { border-color: var(--green); background-color: white; }
 
-    /* Objetivos (Tiles clickeables) */
     .obj-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
     .obj-tile {
       background: var(--body-bg); border: 2px solid transparent; border-radius: var(--radius-sm);
@@ -70,21 +67,33 @@
     .obj-tile.selected { background: var(--green-light); border-color: var(--green); }
     .obj-tile-icon { font-size: 32px; margin-bottom: 10px; }
     .obj-tile-label { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+
+    .perfil-error {
+      background: var(--red-soft);
+      color: var(--red);
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: none;
+    }
   </style>
 </head>
 <body>
 
 <div class="dashboard-layout">
-  
+
   <aside class="sidebar">
     <a href="index.html" class="sidebar-header" style="display: flex; text-decoration: none;">🍏 GreenBite</a>
-    
+
     <div class="sidebar-menu">
       <div class="menu-label">Mi Espacio</div>
       <a href="paciente_dashboard.html" class="menu-item">Inicio</a>
       <a href="paciente_perfil.html" class="menu-item active">Mi Perfil de Salud</a>
       <a href="paciente_mis_dietas.html" class="menu-item">Mis Dietas</a>
-      
+      <a href="paciente_suscripcion.html" class="menu-item">Mi Suscripción</a>
+
       <div class="menu-label" style="margin-top: 20px;">Explorar</div>
       <a href="paciente_catalogo.html" class="menu-item">Catálogo de Planes</a>
     </div>
@@ -95,7 +104,7 @@
   </aside>
 
   <div class="main-content">
-    
+
     <header class="topbar">
       <div class="topbar-title">Configuración Médica</div>
       <div class="user-profile">
@@ -108,7 +117,7 @@
     </header>
 
     <main class="content-area">
-      
+
       <div style="max-width: 800px; margin: 0 auto;">
         <div class="profile-hero">
           <div class="profile-avatar" id="hero-avatar">--</div>
@@ -117,16 +126,53 @@
         </div>
 
         <div class="profile-card">
-          
+          <div id="perfil-error" class="perfil-error" role="alert"></div>
+
           <div class="form-section-title">Datos Antropométricos</div>
           <div class="grid-2">
             <div class="form-group">
-              <label class="form-label">Peso Actual (kg) <span style="color:var(--red)">*</span></label>
-              <input type="number" id="f-peso" class="form-control" placeholder="Ej. 75">
+              <label class="form-label" for="f-edad">Edad (años) <span style="color:var(--red)">*</span></label>
+              <input type="number" id="f-edad" class="form-control" min="1" max="120" placeholder="Ej. 25">
             </div>
             <div class="form-group">
-              <label class="form-label">Altura (cm) <span style="color:var(--red)">*</span></label>
-              <input type="number" id="f-altura" class="form-control" placeholder="Ej. 175">
+              <label class="form-label" for="f-sexo">Sexo</label>
+              <select id="f-sexo" class="form-control">
+                <option value="M">Masculino</option>
+                <option value="F">Femenino</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="f-peso">Peso Actual (kg) <span style="color:var(--red)">*</span></label>
+              <input type="number" id="f-peso" class="form-control" min="1" step="0.1" placeholder="Ej. 75">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-altura">Altura (cm) <span style="color:var(--red)">*</span></label>
+              <input type="number" id="f-altura" class="form-control" min="50" max="250" placeholder="Ej. 175">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="f-actividad">Nivel de Actividad Física</label>
+            <select id="f-actividad" class="form-control">
+              <option value="sedentario">Sedentario (poco o nada de ejercicio)</option>
+              <option value="ligero">Ligero (1-3 días/semana)</option>
+              <option value="moderado">Moderado (3-5 días/semana)</option>
+              <option value="activo">Activo (6-7 días/semana)</option>
+            </select>
+          </div>
+
+          <div class="form-section-title" style="margin-top: 10px;">Alergias y Restricciones Dietéticas</div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="f-alergias">Alergias Alimentarias (separadas por coma)</label>
+              <input type="text" id="f-alergias" class="form-control" placeholder="Ej. lactosa, maní, mariscos, gluten">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-restricciones">Restricciones Dietéticas</label>
+              <input type="text" id="f-restricciones" class="form-control" placeholder="Ej. sin azúcar, vegetariano, bajo en sodio">
             </div>
           </div>
 
@@ -135,15 +181,15 @@
             <label class="form-label">¿Qué deseas lograr? <span style="color:var(--red)">*</span></label>
             <div class="obj-tiles">
               <div class="obj-tile" data-val="bajar" onclick="seleccionarObjetivo(this)">
-                <div class="obj-tile-icon">📉</div>
+                <div class="obj-tile-icon" aria-hidden="true">📉</div>
                 <div class="obj-tile-label">Perder Grasa</div>
               </div>
               <div class="obj-tile" data-val="musculo" onclick="seleccionarObjetivo(this)">
-                <div class="obj-tile-icon">💪</div>
+                <div class="obj-tile-icon" aria-hidden="true">💪</div>
                 <div class="obj-tile-label">Ganar Músculo</div>
               </div>
               <div class="obj-tile" data-val="sana" onclick="seleccionarObjetivo(this)">
-                <div class="obj-tile-icon">🥗</div>
+                <div class="obj-tile-icon" aria-hidden="true">🥗</div>
                 <div class="obj-tile-label">Vida Sana</div>
               </div>
             </div>
@@ -167,66 +213,93 @@
 
   window.onload = function() {
     usuarioActual = JSON.parse(localStorage.getItem('usuario_actual'));
-    
-    // Si no hay sesión, pa' fuera
+
     if (!usuarioActual) {
       window.location.href = 'login.html';
       return;
     }
 
-    // 1. Cargar datos visuales de la barra superior y hero
+    // Sincronizar con db_pacientes
+    let dbPacientes = JSON.parse(localStorage.getItem('db_pacientes')) || [];
+    let actualizado = dbPacientes.find(p => p.id === usuarioActual.id);
+    if (actualizado) {
+      usuarioActual = actualizado;
+      localStorage.setItem('usuario_actual', JSON.stringify(usuarioActual));
+    }
+
     document.getElementById('nav-user-name').innerText = usuarioActual.nombre;
     document.getElementById('hero-nombre').innerText = usuarioActual.nombre;
     document.getElementById('hero-email').innerText = usuarioActual.email;
-    
+
     let iniciales = usuarioActual.nombre.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
     document.getElementById('nav-user-avatar').innerText = iniciales;
     document.getElementById('hero-avatar').innerText = iniciales;
 
-    // 2. Llenar el formulario si ya tenía datos previos
-    if(usuarioActual.peso > 0) document.getElementById('f-peso').value = usuarioActual.peso;
-    if(usuarioActual.altura > 0) document.getElementById('f-altura').value = usuarioActual.altura;
-    
-    if(usuarioActual.objetivo) {
+    if (usuarioActual.edad > 0) document.getElementById('f-edad').value = usuarioActual.edad;
+    if (usuarioActual.sexo) document.getElementById('f-sexo').value = usuarioActual.sexo;
+    if (usuarioActual.peso > 0) document.getElementById('f-peso').value = usuarioActual.peso;
+    if (usuarioActual.altura > 0) document.getElementById('f-altura').value = usuarioActual.altura;
+    if (usuarioActual.actividad) document.getElementById('f-actividad').value = usuarioActual.actividad;
+    if (usuarioActual.alergias) document.getElementById('f-alergias').value = usuarioActual.alergias;
+    if (usuarioActual.restricciones) document.getElementById('f-restricciones').value = usuarioActual.restricciones;
+
+    if (usuarioActual.objetivo) {
       let tile = document.querySelector(`.obj-tile[data-val="${usuarioActual.objetivo}"]`);
-      if(tile) seleccionarObjetivo(tile);
+      if (tile) seleccionarObjetivo(tile);
     }
   };
 
-  // Efecto visual para seleccionar objetivo
   function seleccionarObjetivo(elemento) {
     document.querySelectorAll('.obj-tile').forEach(el => el.classList.remove('selected'));
     elemento.classList.add('selected');
   }
 
-  // Guardar datos y enviarlos a la base de datos de la clínica
+  function mostrarErrorPerfil(msg) {
+    const box = document.getElementById('perfil-error');
+    box.innerText = msg;
+    box.style.display = 'block';
+  }
+
   function guardarPerfil() {
-    let peso = document.getElementById('f-peso').value;
-    let altura = document.getElementById('f-altura').value;
+    document.getElementById('perfil-error').style.display = 'none';
+
+    let edad = parseInt(document.getElementById('f-edad').value, 10);
+    let sexo = document.getElementById('f-sexo').value;
+    let peso = parseFloat(document.getElementById('f-peso').value);
+    let altura = parseFloat(document.getElementById('f-altura').value);
+    let actividad = document.getElementById('f-actividad').value;
+    let alergias = document.getElementById('f-alergias').value.trim();
+    let restricciones = document.getElementById('f-restricciones').value.trim();
     let objSeleccionado = document.querySelector('.obj-tile.selected');
 
-    if (!peso || !altura || !objSeleccionado) {
+    if (!peso || peso <= 0 || !altura || altura <= 0 || !objSeleccionado) {
+      mostrarErrorPerfil("⚠️ Por favor, completa un peso válido, altura válida y selecciona tu objetivo principal.");
       alert("Por favor, completa tu peso, altura y selecciona un objetivo principal.");
       return;
     }
 
+    if (isNaN(edad) || edad <= 0 || edad > 120) {
+      edad = usuarioActual.edad > 0 ? usuarioActual.edad : 0;
+    }
+
     let objetivoVal = objSeleccionado.getAttribute('data-val');
 
-    // Actualizamos la sesión del usuario actual
-    usuarioActual.peso = parseFloat(peso);
-    usuarioActual.altura = parseFloat(altura);
+    usuarioActual.edad = edad;
+    usuarioActual.sexo = sexo;
+    usuarioActual.peso = peso;
+    usuarioActual.altura = altura;
+    usuarioActual.actividad = actividad;
+    usuarioActual.alergias = alergias;
+    usuarioActual.restricciones = restricciones;
     usuarioActual.objetivo = objetivoVal;
-    
+
     localStorage.setItem('usuario_actual', JSON.stringify(usuarioActual));
 
-    // MAGIA: Buscar a este paciente en la base de datos general y actualizarlo
     let dbPacientes = JSON.parse(localStorage.getItem('db_pacientes')) || [];
     let index = dbPacientes.findIndex(p => p.id === usuarioActual.id);
-    
+
     if (index !== -1) {
-      dbPacientes[index].peso = usuarioActual.peso;
-      dbPacientes[index].altura = usuarioActual.altura;
-      dbPacientes[index].objetivo = usuarioActual.objetivo;
+      dbPacientes[index] = { ...dbPacientes[index], ...usuarioActual };
       localStorage.setItem('db_pacientes', JSON.stringify(dbPacientes));
     }
 

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GreenBite | Mi Suscripción</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .sub-wrapper {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .sub-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 35px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      margin-bottom: 25px;
+    }
+    .sub-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+    }
+    .sub-price {
+      font-size: 44px;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+    .sub-price span {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-mid);
+    }
+    .sub-status-banner {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+    .status-inactiva  { background: var(--body-bg); color: var(--text-mid); }
+    .status-pendiente { background: #fef3c7; color: #b45309; }
+    .status-activa    { background: var(--green-light); color: var(--green-dark); }
+    .status-rechazada { background: var(--red-soft); color: var(--red); }
+
+    .sub-features {
+      list-style: none;
+      text-align: left;
+      max-width: 340px;
+      margin: 0 auto 30px auto;
+      padding: 20px;
+      background: var(--body-bg);
+      border-radius: var(--radius-sm);
+    }
+    .sub-features li {
+      font-size: 14px;
+      color: var(--text-mid);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sub-features li:last-child { margin-bottom: 0; }
+
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 1000; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: white; width: 100%; max-width: 480px; border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.12); }
+    .modal-header { padding: 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-title { font-size: 18px; font-weight: 700; color: var(--green-dark); }
+    .modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-light); }
+    .modal-body { padding: 22px; }
+    .modal-footer { padding: 16px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: var(--body-bg); }
+    .form-group { margin-bottom: 16px; text-align: left; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--text-mid); margin-bottom: 6px; }
+    .form-control { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font); font-size: 14px; outline: none; }
+    .form-control:focus { border-color: var(--green); }
+
+    .pago-instrucciones {
+      background: var(--green-light);
+      border: 1px solid var(--green-mid);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 13px;
+      color: var(--green-dark);
+      margin-bottom: 18px;
+      text-align: left;
+      line-height: 1.5;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+    th { color: var(--text-light); font-size: 11px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <a href="index.html" class="sidebar-header" style="display: flex; text-decoration: none;">🍏 GreenBite</a>
+    <div class="sidebar-menu">
+      <div class="menu-label">Mi Espacio</div>
+      <a href="paciente_dashboard.html" class="menu-item">Inicio</a>
+      <a href="paciente_perfil.html" class="menu-item">Mi Perfil de Salud</a>
+      <a href="paciente_mis_dietas.html" class="menu-item">Mis Dietas</a>
+      <a href="paciente_suscripcion.html" class="menu-item active">Mi Suscripción</a>
+      <div class="menu-label" style="margin-top: 20px;">Explorar</div>
+      <a href="paciente_catalogo.html" class="menu-item">Catálogo de Planes</a>
+    </div>
+    <div class="sidebar-footer">
+      <a href="index.html" class="menu-item menu-logout" onclick="cerrarSesion()">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">Suscripción al Servicio</div>
+      <div class="user-profile">
+        <div>
+          <div class="user-name" id="nav-user-name">Cargando...</div>
+          <div class="user-role">Paciente Registrado</div>
+        </div>
+        <div class="user-avatar" id="nav-user-avatar" style="background-color: var(--blue);">--</div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div class="sub-wrapper">
+        <div class="sub-card">
+          <div class="sub-title">Suscripción Premium</div>
+          <div class="sub-price">$29.99 <span>/mes</span></div>
+          <div>
+            <span id="estado-suscripcion" class="sub-status-banner status-inactiva">Estado: Inactiva</span>
+          </div>
+
+          <ul class="sub-features">
+            <li>✅ Planes nutricionales personalizados</li>
+            <li>✅ Acceso a todo el catálogo</li>
+            <li>✅ Soporte directo con nutricionista</li>
+            <li>✅ Historial de progreso</li>
+          </ul>
+
+          <div id="acciones-suscripcion" style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+            <button id="btn-abrir-pago" class="btn btn-primary" style="padding: 12px 26px; font-size: 15px;" onclick="abrirModalPago()">
+              Pagar con Yappy / Transferencia
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size: 16px; color: var(--green-dark); margin-bottom: 10px;">Historial de Pagos y Comprobantes</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Método</th>
+                <th>Comprobante</th>
+                <th>Monto</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-historial-pagos"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-pago" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-pago" onclick="cerrarModalPago(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="titulo-modal-pago">Registrar Pago — $29.99</span>
+      <button class="modal-close" aria-label="Cerrar modal" onclick="cerrarModalPago()">&times;</button>
+    </div>
+    <form onsubmit="enviarComprobante(event)">
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="pago-metodo">Método de Pago</label>
+          <select id="pago-metodo" class="form-control" onchange="actualizarInstrucciones()" required>
+            <option value="Yappy">Yappy</option>
+            <option value="Transferencia Bancaria">Transferencia Bancaria (ACH)</option>
+          </select>
+        </div>
+
+        <div class="pago-instrucciones" id="pago-instrucciones">
+          <strong>Instrucciones Yappy:</strong><br>
+          Envía <strong>$29.99</strong> al directorio <strong>@GreenBitePA</strong> (Tel: 6000-1234) y coloca el número de comprobante abajo.
+        </div>
+
+        <div class="form-group">
+          <label for="pago-referencia">Número de Comprobante / Referencia</label>
+          <input type="text" id="pago-referencia" class="form-control" placeholder="Ej. YAP-482910" minlength="4" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="cerrarModalPago()">Cancelar</button>
+        <button type="submit" id="btn-enviar-pago" class="btn btn-primary">Enviar Comprobante</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  let usuarioActual = null;
+
+  function cerrarSesion() {
+    localStorage.removeItem('usuario_actual');
+  }
+
+  function abrirModalPago() {
+    document.getElementById('modal-pago').classList.add('open');
+  }
+
+  function cerrarModalPago(e) {
+    if (e && e.target !== document.getElementById('modal-pago')) return;
+    document.getElementById('modal-pago').classList.remove('open');
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') cerrarModalPago();
+  });
+
+  function actualizarInstrucciones() {
+    const metodo = document.getElementById('pago-metodo').value;
+    const box = document.getElementById('pago-instrucciones');
+    if (metodo === 'Yappy') {
+      box.innerHTML = '<strong>Instrucciones Yappy:</strong><br>Envía <strong>$29.99</strong> al directorio <strong>@GreenBitePA</strong> (Tel: 6000-1234) y coloca el número de comprobante abajo.';
+    } else {
+      box.innerHTML = '<strong>Instrucciones Transferencia (ACH):</strong><br>Banco General · Cuenta Corriente <strong>03-10-01-987654-2</strong> a nombre de <strong>GreenBite Clínica S.A.</strong> por <strong>$29.99</strong>.';
+    }
+  }
+
+  function sincronizarUsuario() {
+    let dbPacientes = JSON.parse(localStorage.getItem('db_pacientes')) || [];
+    let actualizado = dbPacientes.find(p => p.id === usuarioActual.id);
+    if (actualizado) {
+      usuarioActual = actualizado;
+      localStorage.setItem('usuario_actual', JSON.stringify(usuarioActual));
+    }
+  }
+
+  function renderizarEstado() {
+    sincronizarUsuario();
+    const estado = usuarioActual.suscripcion || "Inactiva";
+    const badge = document.getElementById('estado-suscripcion');
+    const acciones = document.getElementById('acciones-suscripcion');
+
+    if (estado === "Activa") {
+      badge.className = "sub-status-banner status-activa";
+      badge.innerText = "✅ Estado: Suscripción Activa";
+      acciones.innerHTML = `
+        <button id="btn-cancelar-suscripcion" class="btn btn-outline" style="color: var(--red); border-color: var(--red);" onclick="cancelarSuscripcion()">
+          Cancelar Suscripción
+        </button>
+      `;
+    } else if (estado === "Pendiente") {
+      badge.className = "sub-status-banner status-pendiente";
+      badge.innerText = "⏳ Estado: Pendiente de verificación";
+      acciones.innerHTML = `
+        <p style="font-size: 13px; color: var(--text-mid); width: 100%; margin-bottom: 10px;">
+          Tu comprobante fue enviado. La nutricionista lo verificará pronto para activar tu membresía.
+        </p>
+        <button id="btn-abrir-pago" class="btn btn-outline" onclick="abrirModalPago()">Enviar otro comprobante</button>
+      `;
+    } else if (estado === "Rechazada" || estado === "Cancelada") {
+      badge.className = "sub-status-banner status-rechazada";
+      badge.innerText = `❌ Estado: ${estado}`;
+      acciones.innerHTML = `
+        <button id="btn-abrir-pago" class="btn btn-primary" style="padding: 12px 26px; font-size: 15px;" onclick="abrirModalPago()">
+          Pagar con Yappy / Transferencia
+        </button>
+      `;
+    } else {
+      badge.className = "sub-status-banner status-inactiva";
+      badge.innerText = "Estado: Inactiva";
+      acciones.innerHTML = `
+        <button id="btn-abrir-pago" class="btn btn-primary" style="padding: 12px 26px; font-size: 15px;" onclick="abrirModalPago()">
+          Pagar con Yappy / Transferencia
+        </button>
+      `;
+    }
+
+    renderizarHistorial();
+  }
+
+  function renderizarHistorial() {
+    const tbody = document.getElementById('tabla-historial-pagos');
+    const pagos = (JSON.parse(localStorage.getItem('db_pagos')) || []).filter(pg => pg.pacienteId === usuarioActual.id);
+
+    if (pagos.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-light); padding: 20px;">Aún no has registrado pagos.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = "";
+    pagos.forEach(pg => {
+      let badgeCls = pg.estado === 'Aprobado' ? 'badge-green' : pg.estado === 'Rechazado' ? 'badge-red' : 'badge-gray';
+      tbody.innerHTML += `
+        <tr>
+          <td>${pg.fecha}</td>
+          <td>${pg.metodo}</td>
+          <td style="font-weight: 600;">${pg.referencia}</td>
+          <td>$${pg.monto}</td>
+          <td><span class="badge ${badgeCls}">${pg.estado}</span></td>
+        </tr>
+      `;
+    });
+  }
+
+  function enviarComprobante(e) {
+    e.preventDefault();
+    const metodo = document.getElementById('pago-metodo').value;
+    const referencia = document.getElementById('pago-referencia').value.trim();
+
+    if (referencia.length < 4) {
+      alert("Por favor, ingresa un número de comprobante válido (mínimo 4 caracteres).");
+      return;
+    }
+
+    let pagos = JSON.parse(localStorage.getItem('db_pagos')) || [];
+    let nuevoPago = {
+      id: Date.now(),
+      pacienteId: usuarioActual.id,
+      pacienteNombre: usuarioActual.nombre,
+      pacienteEmail: usuarioActual.email,
+      metodo: metodo,
+      referencia: referencia,
+      monto: "29.99",
+      fecha: new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}),
+      estado: "Pendiente"
+    };
+    pagos.unshift(nuevoPago);
+    localStorage.setItem('db_pagos', JSON.stringify(pagos));
+
+    // Actualizar estado de suscripción del paciente a Pendiente
+    usuarioActual.suscripcion = "Pendiente";
+    localStorage.setItem('usuario_actual', JSON.stringify(usuarioActual));
+
+    let dbPacientes = JSON.parse(localStorage.getItem('db_pacientes')) || [];
+    let idx = dbPacientes.findIndex(p => p.id === usuarioActual.id);
+    if (idx !== -1) {
+      dbPacientes[idx].suscripcion = "Pendiente";
+      localStorage.setItem('db_pacientes', JSON.stringify(dbPacientes));
+    }
+
+    cerrarModalPago();
+    document.getElementById('pago-referencia').value = "";
+    renderizarEstado();
+    alert(`¡Comprobante ${referencia} enviado!\n\nTu suscripción está pendiente de verificación por la nutricionista.`);
+  }
+
+  function cancelarSuscripcion() {
+    if (!confirm("¿Estás seguro de cancelar tu suscripción Premium?")) return;
+
+    usuarioActual.suscripcion = "Cancelada";
+    localStorage.setItem('usuario_actual', JSON.stringify(usuarioActual));
+
+    let dbPacientes = JSON.parse(localStorage.getItem('db_pacientes')) || [];
+    let idx = dbPacientes.findIndex(p => p.id === usuarioActual.id);
+    if (idx !== -1) {
+      dbPacientes[idx].suscripcion = "Cancelada";
+      localStorage.setItem('db_pacientes', JSON.stringify(dbPacientes));
+    }
+
+    renderizarEstado();
+    alert("Tu suscripción ha sido cancelada.");
+  }
+
+  window.onload = function() {
+    usuarioActual = JSON.parse(localStorage.getItem('usuario_actual'));
+    if (!usuarioActual) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    document.getElementById('nav-user-name').innerText = usuarioActual.nombre;
+    let iniciales = usuarioActual.nombre.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+    document.getElementById('nav-user-avatar').innerText = iniciales;
+
+    renderizarEstado();
+  };
+
+  window.addEventListener('storage', function(e) {
+    if (e.key === 'db_pagos' || e.key === 'db_pacientes') renderizarEstado();
+  });
+</script>
+</body>
+</html>

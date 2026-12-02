@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GreenBite | Catálogo</title>
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 1000; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: white; width: 100%; max-width: 500px; border-radius: var(--radius); overflow: hidden; padding: 30px; position: relative; }
+    .modal-close { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-light); }
+    .modal h2 { color: var(--green-dark); margin-bottom: 10px; }
+    .modal-macro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; text-align: center; }
+    .modal-macro-box { background: var(--body-bg); padding: 15px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+    .modal-macro-box strong { display: block; font-size: 20px; color: var(--green-dark); }
+    .modal-macro-box span { font-size: 11px; text-transform: uppercase; color: var(--text-mid); font-weight: 700; }
+  </style>
 </head>
 <body>
 
@@ -16,6 +27,7 @@
       <a href="paciente_dashboard.html" class="menu-item">Inicio</a>
       <a href="paciente_perfil.html" class="menu-item">Mi Perfil de Salud</a>
       <a href="paciente_mis_dietas.html" class="menu-item">Mis Dietas</a>
+      <a href="paciente_suscripcion.html" class="menu-item">Mi Suscripción</a>
       <div class="menu-label" style="margin-top: 20px;">Explorar</div>
       <a href="paciente_catalogo.html" class="menu-item active">Catálogo de Planes</a>
     </div>
@@ -37,77 +49,160 @@
     </header>
 
     <main class="content-area">
-      <div style="margin-bottom: 30px;">
+      <div style="margin-bottom: 20px;">
         <h1 style="color: var(--green-dark); font-size: 24px; margin-bottom: 5px;">Descubre nuestros enfoques</h1>
         <p style="color: var(--text-mid); font-size: 14px;">Estos son los planes base que nuestros profesionales utilizan para adaptar tu dieta perfecta.</p>
       </div>
 
-      <div class="grid-3" id="catalogo-grid">
-        <!-- El JS se encarga de rellenar esto -->
+      <div class="catalog-controls">
+        <input type="text" id="buscar-catalogo" class="catalog-search" placeholder="Buscar plan por nombre..." aria-label="Buscar plan por nombre" oninput="renderizarCatalogo()">
+        <select id="filtro-objetivo" class="catalog-filter" aria-label="Filtrar por objetivo" onchange="renderizarCatalogo()">
+          <option value="todos">Todos los objetivos</option>
+          <option value="peso">Pérdida de Peso</option>
+          <option value="musculo">Masa Muscular</option>
+          <option value="eco">Vegano</option>
+          <option value="keto">Keto</option>
+        </select>
       </div>
+
+      <div class="grid-3" id="catalogo-grid"></div>
     </main>
   </div>
 </div>
 
+<div class="modal-overlay" id="modal-detalle" role="dialog" aria-modal="true" aria-labelledby="m-titulo" onclick="cerrarModal(event)">
+  <div class="modal">
+    <button class="modal-close" aria-label="Cerrar modal" onclick="cerrarModal()">&times;</button>
+    <span class="plan-badge" id="m-badge" style="margin-bottom: 10px;"></span>
+    <h2 id="m-titulo">Título del Plan</h2>
+    <p id="m-desc" style="color: var(--text-mid); font-size: 14px; line-height: 1.6;"></p>
+    <h3 style="margin-top: 25px; font-size: 14px; color: var(--text-dark);">Distribución de Macros</h3>
+    <div class="modal-macro-grid">
+      <div class="modal-macro-box"><strong id="m-prot">0%</strong><span>Proteínas</span></div>
+      <div class="modal-macro-box"><strong id="m-carb">0%</strong><span>Carbohidratos</span></div>
+      <div class="modal-macro-box"><strong id="m-gras">0%</strong><span>Grasas</span></div>
+    </div>
+    <div style="margin-top: 30px; display: flex; gap: 10px;">
+      <button type="button" class="btn btn-outline" style="flex: 1;" onclick="cerrarModal()">Volver</button>
+      <button type="button" id="m-btn-solicitar" class="btn btn-primary" style="flex: 2;">Solicitar este enfoque</button>
+    </div>
+  </div>
+</div>
+
 <script>
+  let dbPlantillas = [];
+
   function cerrarSesion() {
     localStorage.removeItem('usuario_actual');
   }
 
-  // --- NUEVA FUNCIÓN PARA ENVIAR NOTIFICACIÓN ---
-  function solicitarPlan(nombrePlan) {
+  function obtenerBadge(objetivo) {
+    if (objetivo === 'peso') return { cls: 'badge-peso', txt: 'Pérdida de Peso' };
+    if (objetivo === 'musculo') return { cls: 'badge-musculo', txt: 'Masa Muscular' };
+    if (objetivo === 'keto') return { cls: 'badge-keto', txt: 'Keto' };
+    if (objetivo === 'eco') return { cls: 'badge-eco', txt: 'Vegano' };
+    return { cls: 'badge-eco', txt: 'Mantenimiento' };
+  }
+
+  function solicitarPlanPorId(id) {
+    let pl = dbPlantillas.find(item => item.id === id);
+    if (!pl) return;
     let usuarioActual = JSON.parse(localStorage.getItem('usuario_actual'));
     if (!usuarioActual) return;
 
-    // Leer la bandeja de notificaciones o crearla si no existe
     let notificaciones = JSON.parse(localStorage.getItem('db_notificaciones')) || [];
-    
-    // Crear el nuevo aviso
+
     let nuevoAviso = {
       id: Date.now(),
       paciente: usuarioActual.nombre,
       email: usuarioActual.email,
-      plan: nombrePlan,
+      plan: pl.nombre,
       fecha: new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
     };
 
-    // Poner el aviso nuevo al inicio de la lista
     notificaciones.unshift(nuevoAviso);
-    
-    // Guardar en la base de datos
     localStorage.setItem('db_notificaciones', JSON.stringify(notificaciones));
 
-    alert(`¡Has solicitado el enfoque "${nombrePlan}"!\n\nTu nutricionista ha sido notificada y evaluará tu perfil para asignarte la dieta.`);
+    cerrarModal();
+    alert(`¡Has solicitado el enfoque "${pl.nombre}"!\n\nTu nutricionista ha sido notificada y evaluará tu perfil para asignarte la dieta.`);
   }
 
+  function abrirDetalle(id) {
+    let pl = dbPlantillas.find(item => item.id === id);
+    if (!pl) return;
+    let badge = obtenerBadge(pl.objetivo);
+    document.getElementById('m-badge').className = `plan-badge ${badge.cls}`;
+    document.getElementById('m-badge').innerText = badge.txt;
+    document.getElementById('m-titulo').innerText = pl.nombre;
+    document.getElementById('m-desc').innerText = pl.desc;
+    document.getElementById('m-prot').innerText = pl.prot + "%";
+    document.getElementById('m-carb').innerText = pl.carb + "%";
+    document.getElementById('m-gras').innerText = pl.gras + "%";
+    document.getElementById('m-btn-solicitar').onclick = () => solicitarPlanPorId(pl.id);
+    document.getElementById('modal-detalle').classList.add('open');
+  }
+
+  function cerrarModal(e) {
+    if (e && e.target !== document.getElementById('modal-detalle')) return;
+    document.getElementById('modal-detalle').classList.remove('open');
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') cerrarModal();
+  });
+
   function cargarDatos() {
-    let dbPlantillas = JSON.parse(localStorage.getItem('db_plantillas')) || [];
+    let inicializado = localStorage.getItem('app_inicializada');
+    if (!inicializado) {
+      const plantillasPorDefecto = [
+        { id: 1, nombre: "Déficit Sostenible", objetivo: "peso", desc: "Enfoque balanceado que no elimina ningún grupo alimenticio. Ideal para perder grasa corporal sin ansiedad.", prot: 30, carb: 40, gras: 30 },
+        { id: 2, nombre: "Equilibrio Verde", objetivo: "eco", desc: "Plan 100% basado en plantas. Rico en antioxidantes y proteínas vegetales para un bienestar integral.", prot: 20, carb: 50, gras: 30 },
+        { id: 3, nombre: "Keto Avanzado", objetivo: "keto", desc: "Alta ingesta de grasas saludables y muy baja en carbohidratos para activar la quema de grasa eficiente.", prot: 25, carb: 5, gras: 70 }
+      ];
+      localStorage.setItem('db_plantillas', JSON.stringify(plantillasPorDefecto));
+      localStorage.setItem('app_inicializada', 'true');
+    }
+
+    dbPlantillas = JSON.parse(localStorage.getItem('db_plantillas')) || [];
+    renderizarCatalogo();
+  }
+
+  function renderizarCatalogo() {
     const grid = document.getElementById('catalogo-grid');
+    const busqueda = document.getElementById('buscar-catalogo').value.toLowerCase().trim();
+    const filtro = document.getElementById('filtro-objetivo').value;
     grid.innerHTML = "";
 
-    if (dbPlantillas.length === 0) {
+    const filtradas = dbPlantillas.filter(pl => {
+      const coincideNombre = pl.nombre.toLowerCase().includes(busqueda) || pl.desc.toLowerCase().includes(busqueda);
+      const coincideObjetivo = filtro === 'todos' || pl.objetivo === filtro;
+      return coincideNombre && coincideObjetivo;
+    });
+
+    if (filtradas.length === 0) {
       grid.innerHTML = `
         <div style='grid-column: span 3; text-align: center; padding: 40px; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-mid);'>
           <div style='font-size:40px; margin-bottom:10px;'>📄</div>
-          <p>No hay planes registrados en este momento. Nuestro equipo está actualizando el catálogo.</p>
+          <p>No se encontraron planes con los filtros aplicados.</p>
         </div>`;
       return;
     }
 
-    dbPlantillas.forEach(pl => {
-      let badgeClass = pl.objetivo === 'peso' ? 'badge-peso' : pl.objetivo === 'keto' ? 'badge-keto' : 'badge-eco';
-      let badgeText = pl.objetivo === 'peso' ? 'Pérdida de Peso' : pl.objetivo === 'keto' ? 'Keto' : pl.objetivo === 'eco' ? 'Vegano' : 'Mantenimiento';
+    filtradas.forEach(pl => {
+      let badge = obtenerBadge(pl.objetivo);
 
-      // Actualizamos el botón para que dispare la función con el nombre del plan
       grid.innerHTML += `
         <div class="plan-card">
-          <span class="plan-badge ${badgeClass}">${badgeText}</span>
+          <span class="plan-badge ${badge.cls}">${badge.txt}</span>
           <h3>${pl.nombre}</h3>
           <p>${pl.desc}</p>
-          <div style="font-size: 12px; color: var(--text-mid); margin-bottom: 20px; background: var(--body-bg); padding: 8px; border-radius: 6px; text-align: center;">
+          <div style="font-size: 12px; color: var(--text-mid); margin-bottom: 15px; background: var(--body-bg); padding: 8px; border-radius: 6px; text-align: center;">
             <strong>Macros:</strong> Prot: ${pl.prot}% | Carb: ${pl.carb}% | Gras: ${pl.gras}%
           </div>
-          <button class="btn btn-outline" style="width: 100%;" onclick="solicitarPlan('${pl.nombre}')">Solicitar este enfoque</button>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-ghost" style="flex: 1;" onclick="abrirDetalle(${pl.id})">Ver detalle</button>
+            <button class="btn btn-outline" style="flex: 1;" onclick="solicitarPlanPorId(${pl.id})">Solicitar</button>
+          </div>
         </div>
       `;
     });

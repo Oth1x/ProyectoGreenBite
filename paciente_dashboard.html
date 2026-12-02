@@ -22,7 +22,7 @@
 <body>
 
 <div class="dashboard-layout">
-  
+
   <aside class="sidebar">
     <a href="index.html" class="sidebar-header" style="display: flex; text-decoration: none;">🍏 GreenBite</a>
     <div class="sidebar-menu">
@@ -30,6 +30,7 @@
       <a href="paciente_dashboard.html" class="menu-item active">Inicio</a>
       <a href="paciente_perfil.html" class="menu-item">Mi Perfil de Salud</a>
       <a href="paciente_mis_dietas.html" class="menu-item">Mis Dietas</a>
+      <a href="paciente_suscripcion.html" class="menu-item">Mi Suscripción</a>
       <div class="menu-label" style="margin-top: 20px;">Explorar</div>
       <a href="paciente_catalogo.html" class="menu-item">Catálogo de Planes</a>
     </div>
@@ -37,10 +38,10 @@
   </aside>
 
   <div class="main-content">
-    
+
     <header class="topbar">
       <div class="topbar-title">Panel del Paciente</div>
-      
+
       <div class="user-profile">
         <div>
           <div class="user-name" id="nav-nombre">Cargando...</div>
@@ -51,7 +52,7 @@
     </header>
 
     <main class="content-area">
-      
+
       <div class="hero-paciente">
         <div>
           <h1 id="hero-saludo">¡Hola! 👋</h1>
@@ -65,6 +66,7 @@
         <div style="display: flex; gap: 15px; flex-wrap: wrap;">
           <a href="paciente_perfil.html" class="action-btn"><span>👤</span> Ver mis datos y medidas</a>
           <a href="paciente_catalogo.html" class="action-btn"><span>📚</span> Explorar dietas públicas</a>
+          <a href="paciente_mis_dietas.html" class="action-btn"><span>🥗</span> Ver mi plan semanal</a>
         </div>
       </div>
 
@@ -86,7 +88,7 @@
         </div>
       </div>
 
-      <div class="current-plan-card">
+      <div class="current-plan-card" id="card-plan-actual">
         <div class="plan-icon-large" style="background: var(--body-bg); opacity: 0.5;">🍽️</div>
         <div>
           <h2 style="font-size: 20px; color: var(--text-dark); margin-bottom: 5px;">Aún no tienes una dieta asignada</h2>
@@ -101,38 +103,55 @@
 
 <script>
   window.onload = function() {
-    // 1. Verificar si hay un usuario logueado
     let usuarioActual = JSON.parse(localStorage.getItem('usuario_actual'));
-    
-    // Si alguien intenta entrar directo sin iniciar sesión, lo echamos
+
     if (!usuarioActual) {
       window.location.href = 'login.html';
       return;
     }
 
-    // 2. Actualizar la barra superior
+    // Sincronizar con db_pacientes si fue actualizado por el admin
+    let dbPacientes = JSON.parse(localStorage.getItem('db_pacientes')) || [];
+    let actualizado = dbPacientes.find(p => p.id === usuarioActual.id);
+    if (actualizado) {
+      usuarioActual = actualizado;
+      localStorage.setItem('usuario_actual', JSON.stringify(usuarioActual));
+    }
+
     document.getElementById('nav-nombre').innerText = usuarioActual.nombre;
     let iniciales = usuarioActual.nombre.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
     document.getElementById('nav-avatar').innerText = iniciales;
 
-    // 3. Actualizar el saludo (Solo el primer nombre)
     let primerNombre = usuarioActual.nombre.split(' ')[0];
     document.getElementById('hero-saludo').innerText = `¡Hola, ${primerNombre}! 👋`;
 
-    // 4. Actualizar las tarjetas de estado con sus datos reales
     if (usuarioActual.peso > 0) {
       document.getElementById('stat-peso').innerText = usuarioActual.peso + " kg";
     }
-    
+
     if (usuarioActual.objetivo !== "sana" || usuarioActual.peso > 0) {
       let objText = usuarioActual.objetivo === 'bajar' ? 'Bajar Peso' : usuarioActual.objetivo === 'musculo' ? 'Masa Muscular' : 'Vida Sana';
       document.getElementById('stat-objetivo').innerText = objText;
     }
 
-    // Si ya completó su perfil (tiene peso mayor a 0), quitamos la tarjeta roja de alerta
     if (usuarioActual.peso > 0 && usuarioActual.altura > 0) {
       let cardAlerta = document.getElementById('card-alerta');
       cardAlerta.innerHTML = `<div class="status-icon" style="background: var(--green-light);">✅</div><h3 style="color: var(--green-dark);">¡Todo Listo!</h3><p style="color: var(--green-dark);">Perfil Completado</p>`;
+    }
+
+    // Verificar si ya tiene un plan nutricional activo
+    let planes = JSON.parse(localStorage.getItem(`planes_paciente_${usuarioActual.id}`)) || [];
+    let planActivo = planes.find(pl => pl.estado === 'Activo');
+    if (planActivo) {
+      document.getElementById('card-plan-actual').innerHTML = `
+        <div class="plan-icon-large">🥗</div>
+        <div>
+          <span class="badge badge-green" style="margin-bottom: 8px;">✅ Plan Activo</span>
+          <h2 style="font-size: 20px; color: var(--green-dark); margin-bottom: 5px;">${planActivo.nombre}</h2>
+          <p style="color: var(--text-mid); font-size: 14px; max-width: 500px; margin-bottom: 15px;">Asignado el ${planActivo.fecha}. Ya puedes revisar tu menú semanal completo.</p>
+          <a href="paciente_mis_dietas.html" class="btn btn-primary">Ver Mi Plan Semanal</a>
+        </div>
+      `;
     }
   };
 

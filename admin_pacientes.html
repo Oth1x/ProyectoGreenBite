@@ -21,11 +21,12 @@
     .ficha-container { background: white; border-radius: var(--radius); border: 1px solid var(--border); padding: 30px; min-height: calc(100vh - 120px); display: none; }
     .empty-state-box { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; color: var(--text-light); height: 100%; }
     .empty-ficha { height: calc(100vh - 120px); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-light); text-align: center; background: white; border-radius: var(--radius); border: 1px dashed var(--border); }
-    .ficha-header { display: flex; align-items: center; gap: 20px; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .ficha-header { display: flex; align-items: center; gap: 20px; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
     .ficha-avatar { width: 64px; height: 64px; font-size: 20px; }
     .info-box { background: var(--body-bg); padding: 15px; border-radius: var(--radius-sm); margin-bottom: 15px; }
     .info-label { font-size: 11px; font-weight: 700; color: var(--text-light); text-transform: uppercase; margin-bottom: 5px; }
     .info-value { font-size: 16px; font-weight: 600; color: var(--text-dark); }
+    .alerta-incompleto { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); padding: 12px 15px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; margin-bottom: 20px; display: none; }
     .plan-asignado-box { background: var(--green-light); border: 1px solid var(--green-mid); padding: 15px; border-radius: var(--radius-sm); margin-bottom: 15px; }
     .plan-asignado-box .info-label { color: var(--green-dark); }
     .plan-asignado-box .info-value { color: var(--green-dark); font-size: 18px; }
@@ -55,7 +56,6 @@
       <a href="admin_plantillas.html" class="menu-item">Plantillas de Dietas</a>
       <a href="admin_asignar.html" class="menu-item">Asignar Plan</a>
     </div>
-    <!-- CORRECCIÓN DEL BOTÓN -->
     <div class="sidebar-footer"><a href="index.html" class="menu-item menu-logout" onclick="cerrarSesion()">Cerrar Sesión</a></div>
   </aside>
 
@@ -70,18 +70,18 @@
 
     <main class="content-area">
       <div class="split-layout">
-        
+
         <div class="patient-list-container">
           <div class="list-header" style="display: block;">
             <h2 style="font-size: 16px; color: var(--green-dark);">Directorio de Pacientes</h2>
-            <input type="text" class="search-input" id="buscador" placeholder="Buscar por nombre..." oninput="renderizarLista()">
+            <input type="text" class="search-input" id="buscador" placeholder="Buscar por nombre o correo..." aria-label="Buscar paciente" oninput="renderizarLista()">
           </div>
           <div class="patient-list" id="contenedor-lista"></div>
         </div>
 
         <div>
           <div class="empty-ficha" id="empty-state">
-            <div style="font-size: 40px; margin-bottom: 15px; opacity: 0.5;">📋</div>
+            <div style="font-size: 40px; margin-bottom: 15px; opacity: 0.5;" aria-hidden="true">📋</div>
             <h3 style="color: var(--text-dark); margin-bottom: 8px;">Directorio</h3>
             <p style="max-width: 300px; margin: 0 auto; font-size: 14px;">Selecciona a un paciente de la lista izquierda para visualizar su expediente, editar sus datos o eliminarlo.</p>
           </div>
@@ -92,12 +92,19 @@
               <div>
                 <h2 style="font-size: 24px; color: var(--green-dark);" id="f-nombre">Nombre</h2>
                 <p style="color: var(--text-mid); font-size: 14px;" id="f-email">email</p>
-                <div style="margin-top: 8px;"><span class="badge badge-green">Activo</span></div>
+                <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
+                  <span class="badge badge-green" id="f-estado-badge">Activo</span>
+                  <span class="badge badge-gray" id="f-suscripcion-badge">Suscripción: Inactiva</span>
+                </div>
               </div>
               <div style="margin-left: auto; display: flex; gap: 10px;">
                 <button class="btn btn-outline" style="padding: 8px 12px; font-size: 13px;" id="btn-editar">✏️ Editar</button>
                 <button class="btn btn-outline" style="padding: 8px 12px; font-size: 13px; color: var(--red); border-color: var(--red);" id="btn-eliminar">🗑️ Eliminar</button>
               </div>
+            </div>
+
+            <div class="alerta-incompleto" id="aviso-perfil-incompleto" role="alert">
+              ⚠️ Este paciente aún no ha completado su Perfil de Salud (peso y altura pendientes). No se recomienda asignar un plan hasta completar sus datos.
             </div>
 
             <div class="grid-2">
@@ -107,18 +114,26 @@
                 <div class="info-box"><div class="info-label">Peso Actual</div><div class="info-value" id="f-peso"></div></div>
                 <div class="info-box"><div class="info-label">Altura</div><div class="info-value" id="f-altura"></div></div>
                 <div class="info-box"><div class="info-label">IMC Estimado</div><div class="info-value" id="f-imc"></div></div>
+                <div class="info-box"><div class="info-label">Nivel de Actividad</div><div class="info-value" id="f-actividad"></div></div>
               </div>
               <div>
                 <h3 style="font-size: 15px; border-bottom: 1px solid var(--border); padding-bottom: 5px; margin-bottom: 15px;">Perfil Nutricional</h3>
                 <div class="info-box"><div class="info-label">Objetivo Principal</div><div class="info-value" id="f-objetivo"></div></div>
-                
+                <div class="info-box"><div class="info-label">Alergias Alimentarias</div><div class="info-value" id="f-alergias"></div></div>
+                <div class="info-box"><div class="info-label">Restricciones Dietéticas</div><div class="info-value" id="f-restricciones"></div></div>
+
+                <div class="info-box" id="caja-suscripcion">
+                  <div class="info-label">Suscripción Mensual ($29.99/mes)</div>
+                  <div class="info-value" id="f-suscripcion">Sin pagar</div>
+                </div>
+
                 <div class="plan-asignado-box" id="caja-plan-asignado">
                   <div class="info-label">Plan Nutricional Actual</div>
                   <div class="info-value" id="f-plan-activo">Buscando plan...</div>
                 </div>
 
-                <div style="margin-top: 30px; text-align: right;">
-                  <a href="admin_asignar.html" class="btn btn-primary" style="width: 100%;">Editar Plan / Asignar Nuevo</a>
+                <div style="margin-top: 20px; text-align: right;">
+                  <a href="admin_asignar.html" id="btn-asignar-plan" class="btn btn-primary" style="width: 100%;">Editar Plan / Asignar Nuevo</a>
                 </div>
               </div>
             </div>
@@ -130,16 +145,18 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="modal-editar" onclick="cerrarModalEditar(event)">
+<div class="modal-overlay" id="modal-editar" role="dialog" aria-modal="true" onclick="cerrarModalEditar(event)">
   <div class="modal">
-    <div class="modal-header"><span class="modal-title">Editar Datos del Paciente</span><button class="modal-close" onclick="cerrarModalEditar()">&times;</button></div>
+    <div class="modal-header"><span class="modal-title">Editar Datos del Paciente</span><button class="modal-close" aria-label="Cerrar modal" onclick="cerrarModalEditar()">&times;</button></div>
     <form onsubmit="guardarEdicionPaciente(event)">
       <input type="hidden" id="e-id">
       <div class="modal-body">
-        <div class="grid-2"><div class="form-group"><label>Nombre Completo</label><input type="text" id="e-nombre" class="form-control" required></div><div class="form-group"><label>Correo Electrónico</label><input type="email" id="e-email" class="form-control" required></div></div>
-        <div class="grid-2"><div class="form-group"><label>Edad</label><input type="number" id="e-edad" class="form-control" required></div><div class="form-group"><label>Sexo</label><select id="e-sexo" class="form-control" required><option value="M">Masculino</option><option value="F">Femenino</option></select></div></div>
-        <div class="grid-2"><div class="form-group"><label>Peso (kg)</label><input type="number" id="e-peso" class="form-control" required></div><div class="form-group"><label>Altura (cm)</label><input type="number" id="e-altura" class="form-control" required></div></div>
-        <div class="form-group"><label>Objetivo</label><select id="e-objetivo" class="form-control" required><option value="bajar">Bajar Peso</option><option value="musculo">Masa Muscular</option><option value="sana">Vida Sana</option></select></div>
+        <div class="grid-2"><div class="form-group"><label for="e-nombre">Nombre Completo</label><input type="text" id="e-nombre" class="form-control" required></div><div class="form-group"><label for="e-email">Correo Electrónico</label><input type="email" id="e-email" class="form-control" required></div></div>
+        <div class="grid-2"><div class="form-group"><label for="e-edad">Edad</label><input type="number" id="e-edad" class="form-control" required></div><div class="form-group"><label for="e-sexo">Sexo</label><select id="e-sexo" class="form-control" required><option value="M">Masculino</option><option value="F">Femenino</option></select></div></div>
+        <div class="grid-2"><div class="form-group"><label for="e-peso">Peso (kg)</label><input type="number" id="e-peso" class="form-control" step="0.1" required></div><div class="form-group"><label for="e-altura">Altura (cm)</label><input type="number" id="e-altura" class="form-control" required></div></div>
+        <div class="form-group"><label for="e-objetivo">Objetivo</label><select id="e-objetivo" class="form-control" required><option value="bajar">Bajar Peso</option><option value="musculo">Masa Muscular</option><option value="sana">Vida Sana</option></select></div>
+        <div class="form-group"><label for="e-alergias">Alergias (separadas por coma)</label><input type="text" id="e-alergias" class="form-control" placeholder="Ej. lactosa, maní"></div>
+        <div class="form-group"><label for="e-restricciones">Restricciones Dietéticas</label><input type="text" id="e-restricciones" class="form-control" placeholder="Ej. vegetariano, sin azúcar"></div>
       </div>
       <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="cerrarModalEditar()">Cancelar</button><button type="submit" class="btn btn-primary">Guardar Cambios</button></div>
     </form>
@@ -147,27 +164,39 @@
 </div>
 
 <script>
-  // CORRECCIÓN DE LA FUNCIÓN
   function cerrarSesion() { localStorage.removeItem('usuario_actual'); }
 
   let dbPacientes = [];
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') cerrarModalEditar();
+  });
 
   window.onload = function() {
     dbPacientes = JSON.parse(localStorage.getItem('db_pacientes')) || [];
     renderizarLista();
   };
 
+  function clasificarIMC(imcNum) {
+    if (imcNum < 18.5) return "Bajo peso";
+    if (imcNum < 25) return "Peso normal";
+    if (imcNum < 30) return "Sobrepeso";
+    return "Obesidad";
+  }
+
   function renderizarLista() {
     const lista = document.getElementById('contenedor-lista');
-    const busqueda = document.getElementById('buscador').value.toLowerCase();
+    const busqueda = document.getElementById('buscador').value.toLowerCase().trim();
     lista.innerHTML = "";
-    const filtrados = dbPacientes.filter(p => p.nombre.toLowerCase().includes(busqueda));
+    const filtrados = dbPacientes.filter(p =>
+      p.nombre.toLowerCase().includes(busqueda) || p.email.toLowerCase().includes(busqueda)
+    );
 
     if (filtrados.length === 0) {
       lista.innerHTML = `<div class="empty-state-box"><div style="font-size: 32px; margin-bottom: 10px;">👥</div><p style="font-size: 14px; font-weight: 600; color: var(--text-mid);">No hay pacientes</p><p style="font-size: 12px; margin-top: 5px;">Agrega un paciente desde el Dashboard.</p></div>`;
       return;
     }
-    
+
     filtrados.forEach(p => {
       let iniciales = p.nombre.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
       let color = p.sexo === 'M' ? 'var(--blue)' : 'var(--orange)';
@@ -178,29 +207,73 @@
   function mostrarFicha(id) {
     document.querySelectorAll('.pat-item').forEach(el => el.classList.remove('selected'));
     let itemActivo = document.querySelector(`.pat-item[data-id="${id}"]`);
-    if(itemActivo) itemActivo.classList.add('selected');
+    if (itemActivo) itemActivo.classList.add('selected');
 
     document.getElementById('empty-state').style.display = 'none';
     document.getElementById('ficha-paciente').style.display = 'block';
 
     const p = dbPacientes.find(pac => pac.id === id);
-    let altM = p.altura / 100;
-    let imc = (p.peso / (altM * altM)).toFixed(1);
+    if (!p) return;
+
+    const perfilCompleto = Number(p.peso) > 0 && Number(p.altura) > 0;
+    document.getElementById('aviso-perfil-incompleto').style.display = perfilCompleto ? 'none' : 'block';
+
+    let imcTexto = "Sin datos";
+    if (perfilCompleto) {
+      let altM = Number(p.altura) / 100;
+      let imcVal = Number(p.peso) / (altM * altM);
+      imcTexto = `${imcVal.toFixed(1)} (${clasificarIMC(imcVal)})`;
+    }
+
     let objText = p.objetivo === 'bajar' ? '📉 Bajar Peso' : p.objetivo === 'musculo' ? '💪 Masa Muscular' : '🥗 Vida Sana';
     let sexoText = p.sexo === 'M' ? 'Masculino' : 'Femenino';
+    let actMap = { sedentario: 'Sedentario', ligero: 'Ligero', moderado: 'Moderado', activo: 'Activo' };
 
     document.getElementById('f-av').innerText = p.nombre.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
     document.getElementById('f-av').style.background = p.sexo === 'M' ? 'var(--blue)' : 'var(--orange)';
     document.getElementById('f-nombre').innerText = p.nombre;
     document.getElementById('f-email').innerText = p.email;
-    document.getElementById('f-edad-sexo').innerText = `${p.edad} años / ${sexoText}`;
-    document.getElementById('f-peso').innerText = `${p.peso} kg`;
-    document.getElementById('f-altura').innerText = `${p.altura} cm`;
-    document.getElementById('f-imc').innerText = imc;
+    document.getElementById('f-edad-sexo').innerText = `${Number(p.edad) > 0 ? p.edad + ' años' : 'Sin registrar'} / ${sexoText}`;
+    document.getElementById('f-peso').innerText = Number(p.peso) > 0 ? `${p.peso} kg` : 'Sin registrar';
+    document.getElementById('f-altura').innerText = Number(p.altura) > 0 ? `${p.altura} cm` : 'Sin registrar';
+    document.getElementById('f-imc').innerText = imcTexto;
+    document.getElementById('f-actividad').innerText = actMap[p.actividad] || 'Moderado';
     document.getElementById('f-objetivo').innerText = objText;
+    document.getElementById('f-alergias').innerText = p.alergias ? `⚠️ ${p.alergias}` : 'Ninguna registrada';
+    document.getElementById('f-restricciones').innerText = p.restricciones || 'Ninguna registrada';
+
+    // Estado de suscripción mensual
+    const subEstado = p.suscripcion || "Inactiva";
+    const subBadge = document.getElementById('f-suscripcion-badge');
+    const cajaSub = document.getElementById('caja-suscripcion');
+    const textoSub = document.getElementById('f-suscripcion');
+
+    if (subEstado === 'Activa') {
+      subBadge.className = 'badge badge-green';
+      subBadge.innerText = '💳 Suscripción Pagada';
+      cajaSub.style.background = 'var(--green-light)';
+      cajaSub.style.border = '1px solid var(--green-mid)';
+      textoSub.style.color = 'var(--green-dark)';
+      textoSub.innerText = '✅ Pagada (Suscripción Activa)';
+    } else if (subEstado === 'Pendiente') {
+      subBadge.className = 'badge badge-gray';
+      subBadge.innerText = '⏳ Pago Pendiente';
+      cajaSub.style.background = '#fef3c7';
+      cajaSub.style.border = '1px solid #fcd34d';
+      textoSub.style.color = '#b45309';
+      textoSub.innerText = '⏳ Comprobante pendiente de verificación';
+    } else {
+      subBadge.className = 'badge badge-red';
+      subBadge.innerText = '❌ Sin Pagar';
+      cajaSub.style.background = 'var(--red-soft)';
+      cajaSub.style.border = '1px solid var(--red)';
+      textoSub.style.color = 'var(--red)';
+      textoSub.innerText = subEstado === 'Rechazada' ? '❌ Pago rechazado' : subEstado === 'Cancelada' ? '❌ Suscripción cancelada' : '❌ No ha pagado la suscripción mensual';
+    }
 
     document.getElementById('btn-editar').onclick = () => abrirModalEditar(p.id);
     document.getElementById('btn-eliminar').onclick = () => eliminarPaciente(p.id);
+    document.getElementById('btn-asignar-plan').href = `admin_asignar.html?id=${p.id}`;
 
     let planesGuardados = JSON.parse(localStorage.getItem(`planes_paciente_${p.id}`)) || [];
     let planActivo = planesGuardados.find(pl => pl.estado === 'Activo');
@@ -216,8 +289,17 @@
 
   function abrirModalEditar(id) {
     const p = dbPacientes.find(pac => pac.id === id);
-    if(!p) return;
-    document.getElementById('e-id').value = p.id; document.getElementById('e-nombre').value = p.nombre; document.getElementById('e-email').value = p.email; document.getElementById('e-edad').value = p.edad; document.getElementById('e-sexo').value = p.sexo; document.getElementById('e-peso').value = p.peso; document.getElementById('e-altura').value = p.altura; document.getElementById('e-objetivo').value = p.objetivo;
+    if (!p) return;
+    document.getElementById('e-id').value = p.id;
+    document.getElementById('e-nombre').value = p.nombre;
+    document.getElementById('e-email').value = p.email;
+    document.getElementById('e-edad').value = p.edad;
+    document.getElementById('e-sexo').value = p.sexo;
+    document.getElementById('e-peso').value = p.peso;
+    document.getElementById('e-altura').value = p.altura;
+    document.getElementById('e-objetivo').value = p.objetivo;
+    document.getElementById('e-alergias').value = p.alergias || "";
+    document.getElementById('e-restricciones').value = p.restricciones || "";
     document.getElementById('modal-editar').classList.add('open');
   }
 
@@ -225,19 +307,29 @@
 
   function guardarEdicionPaciente(e) {
     e.preventDefault();
-    let id = parseInt(document.getElementById('e-id').value);
+    let id = parseInt(document.getElementById('e-id').value, 10);
     let index = dbPacientes.findIndex(pac => pac.id === id);
 
-    if(index !== -1) {
-      dbPacientes[index].nombre = document.getElementById('e-nombre').value; dbPacientes[index].email = document.getElementById('e-email').value; dbPacientes[index].edad = document.getElementById('e-edad').value; dbPacientes[index].sexo = document.getElementById('e-sexo').value; dbPacientes[index].peso = document.getElementById('e-peso').value; dbPacientes[index].altura = document.getElementById('e-altura').value; dbPacientes[index].objetivo = document.getElementById('e-objetivo').value;
+    if (index !== -1) {
+      dbPacientes[index].nombre = document.getElementById('e-nombre').value.trim();
+      dbPacientes[index].email = document.getElementById('e-email').value.trim();
+      dbPacientes[index].edad = parseInt(document.getElementById('e-edad').value, 10);
+      dbPacientes[index].sexo = document.getElementById('e-sexo').value;
+      dbPacientes[index].peso = parseFloat(document.getElementById('e-peso').value);
+      dbPacientes[index].altura = parseFloat(document.getElementById('e-altura').value);
+      dbPacientes[index].objetivo = document.getElementById('e-objetivo').value;
+      dbPacientes[index].alergias = document.getElementById('e-alergias').value.trim();
+      dbPacientes[index].restricciones = document.getElementById('e-restricciones').value.trim();
       localStorage.setItem('db_pacientes', JSON.stringify(dbPacientes));
-      renderizarLista(); mostrarFicha(id); cerrarModalEditar();
+      renderizarLista();
+      mostrarFicha(id);
+      cerrarModalEditar();
       alert("Los datos del paciente se han actualizado correctamente.");
     }
   }
 
   function eliminarPaciente(id) {
-    if(confirm("¿Estás seguro de que deseas eliminar este paciente? Toda su información y sus planes nutricionales serán borrados permanentemente.")) {
+    if (confirm("¿Estás seguro de que deseas eliminar este paciente? Toda su información y sus planes nutricionales serán borrados permanentemente.")) {
       dbPacientes = dbPacientes.filter(pac => pac.id !== id);
       localStorage.setItem('db_pacientes', JSON.stringify(dbPacientes));
       localStorage.removeItem(`planes_paciente_${id}`);

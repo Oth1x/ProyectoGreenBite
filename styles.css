@@ -9,12 +9,20 @@
 :root {
   --green:        #1a9e5c;
   --green-dark:   #158048;
+  --green-mid:    #a7f3d0;
   --green-light:  #e8f7f0;
   --body-bg:      #f4f6f8;
   --text-dark:    #1a1f2e;
   --text-mid:     #4b5563;
+  --text-light:   #9ca3af;
   --border:       #e5e7eb;
+  --border-light: #f3f4f6;
+  --blue:         #3b82f6;
+  --orange:       #f97316;
+  --red:          #ef4444;
+  --red-soft:     #fee2e2;
   --radius:       10px;
+  --radius-sm:    6px;
   --font:         'Plus Jakarta Sans', sans-serif;
   --transition:   0.2s ease;
 }
@@ -48,6 +56,7 @@ a {
   border: none;
   transition: all var(--transition);
   text-align: center;
+  font-family: var(--font);
 }
 
 .btn-primary {
@@ -70,11 +79,25 @@ a {
   background-color: var(--green-light);
 }
 
+.btn-ghost {
+  background-color: transparent;
+  color: var(--text-mid);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+  background-color: var(--body-bg);
+}
+
 /* ── Utilidades ── */
 .container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 20px;
+}
+
+.mb-30 {
+  margin-bottom: 30px;
 }
 
 /* ── Secciones Promocionales (Landing Page) ── */
@@ -224,7 +247,7 @@ a {
 }
 
 .menu-logout {
-  color: #ef4444;
+  color: var(--red);
 }
 
 /* ── Contenido Principal ── */
@@ -306,14 +329,16 @@ a {
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
+  display: inline-block;
 }
 .badge-green { background-color: var(--green-light); color: var(--green-dark); }
 .badge-gray { background-color: var(--body-bg); color: var(--text-mid); }
+.badge-red { background-color: var(--red-soft); color: var(--red); }
 
 /* ── Catálogo de Planes (Landing Page) ── */
 .catalog-section {
   padding: 80px 20px;
-  background-color: var(--body-bg); /* Fondo gris claro para contrastar */
+  background-color: var(--body-bg);
   border-radius: var(--radius);
   margin-top: 40px;
 }
@@ -348,9 +373,10 @@ a {
 }
 
 /* Colores para las etiquetas de los planes */
-.badge-keto { background-color: #e0e7ff; color: #4338ca; }
-.badge-eco  { background-color: #f3e8ff; color: #7e22ce; }
-.badge-peso { background-color: #ffedd5; color: #c2410c; }
+.badge-keto    { background-color: #e0e7ff; color: #4338ca; }
+.badge-eco     { background-color: #f3e8ff; color: #7e22ce; }
+.badge-peso    { background-color: #ffedd5; color: #c2410c; }
+.badge-musculo { background-color: #dbeafe; color: #1d4ed8; }
 
 .plan-card h3 {
   font-size: 22px;
@@ -362,7 +388,7 @@ a {
   font-size: 14px;
   color: var(--text-mid);
   margin-bottom: 20px;
-  flex-grow: 1; /* Mantiene el botón siempre abajo alineado */
+  flex-grow: 1;
 }
 
 .plan-features {
@@ -383,4 +409,54 @@ a {
   content: "✓";
   color: var(--green);
   font-weight: 700;
+}
+
+/* ── Filtros del Catálogo ── */
+.catalog-controls {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+  align-items: center;
+}
+
+.catalog-search {
+  flex: 1;
+  min-width: 220px;
+  padding: 10px 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: var(--font);
+  outline: none;
+  background: white;
+}
+
+.catalog-search:focus {
+  border-color: var(--green);
+}
+
+.catalog-filter {
+  padding: 10px 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: var(--font);
+  outline: none;
+  background: white;
+  cursor: pointer;
+}
+
+.catalog-filter:focus {
+  border-color: var(--green);
+}
+
+/* ── Impresión ── */
+@media print {
+  .sidebar, .topbar, .no-print {
+    display: none !important;
+  }
+  .day-card.collapsed .day-meals-container {
+    display: grid !important;
+  }
 }
